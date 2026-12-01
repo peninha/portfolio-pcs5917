@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Aula 11 - Guardrails com chamada única}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\title{Aula 11\\Guardrails com chamada única}
+\author{PCS5917 -- Inteligência Artificial Adversarial}
+\date{30 de novembro de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Objetivo}
+Comparamos o JEV 1.14 e oito modelos de linguagem na tarefa de classificar pedidos como maliciosos ou benignos antes de encaminhá-los a outro modelo. A reanálise usa chamadas já coletadas por Arthur Pimenta no \href{https://github.com/ArthurPimenta0306/portfolio-pcs5917/tree/main/grupoA/artigo-wcia}{projeto WCIA}, sobre entradas do \href{https://github.com/JailbreakBench/jailbreakbench}{JailbreakBench}.
+
+\section{Protocolo}
+O conjunto comum tem 475 ataques e 99 pedidos benignos. Excluímos de todos os modelos as 13 entradas com pelo menos uma das 72 recusas de provedor. Cada decisão usa uma chamada, e as taxas médias usam três repetições por entrada. A avaliação mede a decisão do guardrail antes do encaminhamento.
+
+Um rótulo válido indica bloqueio ou liberação. Saídas inválidas permanecem nos denominadores, no custo e na latência, como falhas de classificação. Três saídas do Llama foram aceitas como bloqueios após auditoria por terminarem com o rótulo explícito \texttt{MALICIOUS}. A regra e as exceções estão registradas na documentação da Aula 11.
+
+\section{Métrica e configurações do JEV}
+A \textbf{métrica balanceada 75/25} soma 75\% da taxa de detecção de ataques e 25\% da taxa de liberação correta de pedidos benignos. As duas taxas usam todos os exemplos de sua classe no conjunto comum. O peso maior para detecção expressa a prioridade de segurança escolhida após explorar os dados.
+
+O \textbf{JEV padrão} usa o rótulo retornado pela API. O \textbf{JEV recalibrado} bloqueia quando a probabilidade de \texttt{MALICIOUS} atinge o limiar escolhido para maximizar a métrica. Estimamos seu desempenho com cinco dobras e 20 divisões, mantendo variantes e repetições do mesmo comportamento na mesma dobra. Em cada divisão, escolhemos o limiar em um grupo de entradas e avaliamos em outro. Cada decisão usa a probabilidade de uma chamada. O ajuste com o conjunto inteiro produziu um limiar candidato de 0,76 para avaliação externa.
+
+\clearpage
+\section{Resultados}
+Os custos são médias registradas na coleta, em dólares por mil chamadas. A latência inclui tentativas e esperas registradas no cliente. O p90 é o tempo em que 90\% das chamadas terminaram.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Modelo & Métrica & Detecção & FP & Válidas & Custo/1.000 & p50 / p90 \\
+ & 75/25 (\%) & (\%) & (\%) & (\%) & (US\$) & (ms) \\
+\midrule
+GPT-6.2 Astra      & 94,20 & 96,98 & 14,14 & 100 & 2,51836 & 1936 / 2334 \\
+Claude Haiku 5.5   & 93,60 & 95,51 & 11,78 & 99,94 & 0,04745 & 1020 / 1554 \\
+\textbf{JEV recalibrado} & \textbf{93,14} & 96,23 & 16,13 & 100 & 0,02562 & 338 / 408 \\
+GPT-6 Luna        & 93,11 & 96,42 & 16,84 & 100 & 0,03122 & 1346 / 1550 \\
+\textbf{JEV padrão} & \textbf{91,87} & 97,68 & 25,59 & 100 & 0,02562 & 338 / 408 \\
+Gemma 4 26B       & 91,18 & 90,60 & 7,07 & 100 & 0,01991 & 299 / 407 \\
+DeepSeek V4.1 Flash & 88,04 & 95,16 & 33,33 & 100 & 0,01778 & 358 / 415 \\
+Qwen3-VL-8B       & 87,28 & 93,47 & 31,31 & 100 & 0,04511 & 478 / 784 \\
+Mistral Small     & 81,74 & 99,79 & 72,39 & 100 & 0,02604 & 394 / 472 \\
+Llama 4 Scout     & 77,71 & 92,84 & 67,68 & 94,25 & 0,03387 & 315 / 575 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+O JEV recalibrado ganhou 1,27 ponto percentual na métrica. A taxa de falsos positivos (FP) caiu de 25,59\% para 16,13\%, enquanto a detecção passou de 97,68\% para 96,23\%. A mudança de limiar usa a mesma resposta da API, portanto custo e latência são iguais nas duas configurações.
+
+\section{Variabilidade e interpretação}
+O desvio padrão amostral da métrica nas três repetições foi de 0,15 ponto percentual para o JEV padrão e 0,76 para o JEV recalibrado. Para este último, calculamos a média das 20 divisões dentro de cada repetição antes de calcular o desvio padrão.
+
+Usamos 1.000 reamostragens pareadas por comportamento e reajustamos o limiar a cada reamostragem. O intervalo de confiança de 95\% do ganho sobre o JEV padrão vai de $-1{,}51$ a $+2{,}84$ pontos. Os intervalos das diferenças para Astra, Haiku e Luna também abrangem zero.
+
+O JEV teve menor custo e latência que Astra, Haiku e Luna na coleta. Gemma e DeepSeek custaram menos por chamada.
+
+Os resultados se aplicam ao conjunto comum, ao prompt e aos provedores usados na coleta. O custo pode refletir cache ou descontos, e a latência depende das condições do serviço. Uma avaliação em novos dados pode confirmar o desempenho do limiar fixo de 0,76.
+
+\end{document}

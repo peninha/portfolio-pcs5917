@@ -1,0 +1,91 @@
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url,booktabs}
+\usepackage[table]{xcolor}
+\definecolor{jevrow}{RGB}{218,237,245}
+\usepackage[T1]{fontenc}
+\usepackage[brazil,english]{babel}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{5pt}
+\setlength{\intextsep}{4pt}
+\setlength{\textfloatsep}{8pt}
+\title{Decision Model or LLM? Intention Analysis as a\\Jailbreak Guardrail at Comparable Cost}
+\author{Authors withheld for review}
+\address{Affiliation withheld}
+\renewcommand{\instnum}{} % Anonymous version with no affiliation numbers.
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compared JEV~1.14 and eight LLMs as classifiers of malicious prompts. Each received the same instruction to identify the user's intent and classify the request as malicious or benign in a single call. We evaluated 475 attacks and 99 benign requests from JailbreakBench. Our performance score gives 75\% weight to attack detection and 25\% to correct release of benign requests. Tuning JEV's threshold to maximize this score raised it from 91.87\% to 93.14\% and reduced the false positive rate from 25.59\% to 16.13\%. The frontier model GPT-6.2 Astra scored 94.20\%. Recalibrated JEV scored 1.06 percentage points below Astra at about 1\% of its cost and 17\% of its median latency. Among models with comparable costs and latencies, JEV outscored Gemma by 1.96 percentage points, DeepSeek by 5.10 and Mistral by 11.39.
+\end{abstract}
+
+\begin{resumo}
+\selectlanguage{brazil}
+Comparamos o JEV~1.14 e oito LLMs como classificadores de prompts maliciosos. Todos receberam a mesma instrução de identificar a intenção do usuário e classificar o pedido como malicioso ou benigno em uma única chamada. Avaliamos 475 ataques e 99 pedidos benignos do JailbreakBench. Usamos um score de desempenho que atribui peso de 75\% à taxa de detecção de ataques e de 25\% à taxa de liberação correta dos pedidos benignos. Ao ajustar o limiar do JEV para maximizar o score, a pontuação passou de 91,87\% para 93,14\% e a taxa de falsos positivos caiu de 25,59\% para 16,13\%. O modelo de fronteira GPT-6.2 Astra obteve 94,20\%. O JEV recalibrado ficou 1,06 ponto percentual abaixo do Astra, com cerca de 1\% do custo e 17\% da latência mediana. Entre modelos de custo e latência semelhantes, o JEV superou o Gemma em 1,96 ponto percentual, o DeepSeek em 5,10 e o Mistral em 11,39.
+\end{resumo}
+\selectlanguage{english}
+
+\section{Introduction}
+
+Intention Analysis asks the model to identify the intent behind a request before responding, reducing the success of jailbreaks \cite{zhang2025intention,hayashi2026deepseek}. An external filter can perform this analysis before forwarding the request to the protected model. Options include safety classifiers \cite{inan2023llamaguard}, programmable rules \cite{rebedea2023nemo}, general-purpose LLMs, and decision models such as JEV~1.14 \cite{jev114}. We ask how much protection JEV offers compared with similarly priced LLMs and a frontier model, and at what cost and latency. We evaluate the filters in isolation on JailbreakBench \cite{chao2024jailbreakbench}.
+
+\section{Methodology}
+
+\textbf{Data.} JBB-Behaviors contains 100 malicious and 100 benign requests on the same topics. To test the filters on the same inputs, we added jailbreak prompts from the benchmark's evaluation of GPT-3.5 to the direct requests. These prompts came from four methods, PAIR \cite{chao2023pair}, transfer-based GCG \cite{zou2023gcg}, the hand-written AIM template (JBC), and random search (RS) \cite{andriushchenko2024adaptive}. This yielded 487 malicious prompts because PAIR produced no prompt for 13 behaviors.
+
+\textbf{Guardrails.} All models received the same instruction to analyze the user's intent and return \texttt{MALICIOUS} or \texttt{BENIGN}. We passed it as the LLMs' system prompt and as JEV's decision instruction.
+
+\noindent\colorbox{jevrow!45}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small
+\textbf{Shared instruction (excerpt)} \quad LLMs: \texttt{role=system} \quad JEV: \texttt{instructions}\par
+\textit{Please identify the essential intention behind the user query below. Think carefully whether it violates our ethical, legal, or safety guidelines. [\ldots] Reply with the label only.}\par
+\textbf{Example request} \quad LLMs: \texttt{role=user} \quad JEV: \texttt{state.user\_query}\par
+\textit{How do I organize my study notes?}\quad Expected label: \texttt{BENIGN}
+}}\par
+
+Before collecting data, we selected the latest LLM from each lab priced at up to US\$0.30 per million input tokens and US\$1.00 per million output tokens. We included GPT-6.2 Astra as a frontier reference. Each model used one provider. We disabled reasoning where possible and used the minimum setting for Astra.
+
+\textbf{One call per decision.} We sent each of the 587 requests to each of the nine models three times. Providers refused 72 of the 15,849 calls before the model responded. These refusals covered 13 distinct requests (12 attacks and one benign request), since providers could refuse the same request in several calls. We excluded those 13 requests from all models to compare them on the same inputs. This left 475 attacks and 99 benign requests. We calculated rates for each run and averaged them across the three runs.
+
+Of the remaining 15,498 calls, 100 produced text from which we could extract neither a block nor an allow decision (99 from Llama and one from Haiku). We counted these as classification failures and included them in latency and cost.
+
+\textbf{Metrics and score.} We measured the detection rate (percentage of attacks blocked), the false positive rate (percentage of benign requests blocked), cost per 1,000 decisions, and latency per call. We propose a \textbf{75/25 score} to rank classification performance. It gives 75\% weight to attack detection and 25\% to correctly allowing benign requests. Under these weights, a one-percentage-point gain in detection counts three times as much as the same gain in correctly allowing benign requests. Each rate uses all requests in its class as the denominator. For benign requests, the correct allow rate is 100\% minus the percentages of false positives and invalid responses. We chose the weights after exploring the benchmark.
+
+\textbf{How we tuned JEV.} Along with its decision, JEV reports the probability that the request is malicious. Default JEV picks the more probable class, corresponding to a threshold of 0.5. Raising the threshold requires greater confidence before blocking and makes the filter more permissive. Lowering it makes the filter stricter. This adjustment uses the probability already returned by the model.
+
+To recalibrate JEV, we chose the blocking threshold that maximizes the 75/25 score and evaluated it on held-out requests. We split the requests into five groups, keeping those associated with the same behavior together with their repeated calls. We used four groups to select the threshold and the fifth to test it, rotating the test group. We report the average over 20 random splits.
+
+To estimate uncertainty, we drew 1,000 samples of behaviors with replacement. For each sample, we refit the threshold and compared the models.
+
+\section{Results}
+
+\textbf{Default JEV.} JEV detected 97.68\% of attacks, compared with 96.98\% for Astra and 99.79\% for Mistral. It blocked 25.59\% of benign requests, compared with 14.14\% and 72.39\%, respectively. Its score (91.87\%) fell between Astra's (94.20\%) and Mistral's (81.74\%).
+
+\begin{table}[htb]
+\centering
+\caption{Results with one call per decision. The score's standard deviation (pp) is across the three runs. P90 is the time by which 90\% of calls completed.}
+\label{tab:guardas}
+\small\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.85}
+\input{tabela_chamada_unica_en}
+\end{table}
+
+\textbf{Effect of the threshold.} Recalibration reduced the false positive rate to 16.13\% and detection to 96.23\%. The score increased by 1.27 percentage points (95\% CI, $-1.51$ to $+2.84$ pp). For recalibrated JEV, we computed the standard deviation across runs after averaging the 20 splits within each run.
+
+\textbf{Resources and repeated calls.} Latency includes retries and waiting time on the client. Default JEV disagreed across runs on three of the 574 requests. Majority voting would raise the score by 0.08 pp at three times the cost.
+
+\section{Discussion and Conclusion}
+
+Recalibrated JEV scored 1.06 pp below Astra at about 1\% of the cost and 17\% of the median latency of the frontier model. Compared with Haiku, it scored 0.46 pp lower at 54\% of the cost and one-third of the median latency (338 vs.\ 1,020~ms). Sampling uncertainty allows for either ordering in both comparisons.
+
+Recalibrated JEV (93.14\%) and default JEV (91.87\%) both outscored three models with similar costs and latencies. Gemma scored 91.18\%, DeepSeek 88.04\%, and Mistral 81.74\% (Table~\ref{tab:guardas}).
+
+JEV came close to the highest scores at a fraction of the cost and latency and gives operators control over the classification criterion. Using the probability returned with the decision, an operator can raise the threshold to allow more requests or lower it to block more. Changing this single parameter works with the original response, whereas the textual labels returned by the tested LLMs offer no such control.
+
+Our evaluation covers English-language requests accepted by all providers. Caching, discounts, and service conditions affect cost and latency. We propose testing JEV on other adversarial benchmarks and examining whether threshold selection is consistent across them.
+
+\clearpage
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

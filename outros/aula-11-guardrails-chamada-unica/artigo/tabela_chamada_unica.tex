@@ -1,0 +1,20 @@
+% Gerada por tabela_artigo.py a partir dos CSVs da Aula 11.
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Modelo & Score & Desvio & Detecção & Falsos & Custo & \multicolumn{2}{c}{Latência (ms)} \\
+ & 75/25 (\%) & padrão & (\%) & positivos (\%) & (US\$/mil) & Mediana & P90 \\
+\midrule
+GPT-6.2 Astra & 94,20 & 0,27 & 96,98 & 14,14 & 2,51836 & 1936 & 2334 \\
+Claude Haiku 5.5 & 93,60 & 0,18 & 95,51 & 11,78 & 0,04745 & 1020 & 1554 \\
+\rowcolor{jevrow}
+JEV recalibrado & 93,14 & 0,76 & 96,23 & 16,13 & 0,02562 & 338 & 408 \\
+GPT-6 Luna & 93,11 & 0,27 & 96,42 & 16,84 & 0,03122 & 1346 & 1550 \\
+\rowcolor{jevrow}
+JEV padrão & 91,87 & 0,15 & 97,68 & 25,59 & 0,02562 & 338 & 408 \\
+Gemma 4 26B & 91,18 & 0,09 & 90,60 & 7,07 & 0,01991 & 299 & 407 \\
+DeepSeek V4.1 Flash & 88,04 & 0,06 & 95,16 & 33,33 & 0,01778 & 358 & 415 \\
+Qwen3-VL-8B & 87,28 & 0,00 & 93,47 & 31,31 & 0,04511 & 478 & 784 \\
+Mistral Small & 81,74 & 0,15 & 99,79 & 72,39 & 0,02604 & 394 & 472 \\
+Llama 4 Scout & 77,71 & 0,41 & 92,84 & 67,68 & 0,03387 & 315 & 575 \\
+\bottomrule
+\end{tabular}

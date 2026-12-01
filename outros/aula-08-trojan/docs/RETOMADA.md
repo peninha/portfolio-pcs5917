@@ -52,7 +52,7 @@ Neste computador foi usado o runtime abaixo, pois o `python` padrão aponta para
 & 'C:/Users/3119088/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe' -X utf8 outros/aula-08-trojan/gerar_relatorio.py
 ```
 
-- Saída: `output/pdf/relatorio-aula08-preliminar.pdf` a partir da raiz do repositório.
+- Saída: `outros/aula-08-trojan/relatorio/relatorio-aula08-preliminar.pdf` a partir da raiz do repositório.
 - O gerador lê o Markdown vizinho e contém o cabeçalho, resumo e estilos.
 - Usa fontes Times New Roman de `C:/Windows/Fonts/`. Em outro sistema operacional, adaptar o registro das fontes para caminhos existentes.
 - O Markdown tem quatro blocos separados por `<!-- page -->`, cada um com duas colunas separadas por `<!-- column -->`. O gerador verifica quantidade de blocos e acusa estouro de coluna.

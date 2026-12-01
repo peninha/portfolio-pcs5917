@@ -1,0 +1,47 @@
+% Réplica mínima do sbc-template.sty (modelo SBC para artigos, coluna única).
+% ANTES DE SUBMETER: substitua por sbc-template.sty e sbc.bst do zip oficial da SBC.
+% A interface é a mesma do modelo oficial: \title, \author, \address, \email,
+% ambientes abstract e resumo.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sbc-template}[2026/11/29 replica para rascunho]
+
+\RequirePackage{times}
+\RequirePackage[a4paper,top=3.5cm,bottom=2.5cm,left=3cm,right=3cm]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{empty}
+\sloppy
+
+% Títulos de seção: 13pt negrito, numerados
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-12pt \@plus -2pt \@minus -2pt}{0.1pt}{\fontsize{13}{15}\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-12pt \@plus -2pt \@minus -2pt}{0.1pt}{\fontsize{12}{14}\bfseries}}
+
+% Título, autores e endereços
+\def\address#1{\gdef\@address{#1}}
+\def\email#1{\gdef\@email{#1}}
+\gdef\@address{}\gdef\@email{}
+\renewcommand\maketitle{%
+  \begin{center}
+    {\fontsize{16}{19}\bfseries\@title\par}\vspace{12pt}
+    {\bfseries\@author\par}\vspace{6pt}
+    {\@address\par}
+    {\ttfamily\fontsize{10}{12}\selectfont\@email\par}
+  \end{center}\vspace{6pt}}
+
+% Abstract e resumo: itálico, recuo de 0,8cm nos dois lados
+\renewenvironment{abstract}%
+  {\begin{list}{}{\setlength{\leftmargin}{0.8cm}\setlength{\rightmargin}{0.8cm}}%
+   \item\relax\itshape\textbf{Abstract.}\ }%
+  {\end{list}}
+\newenvironment{resumo}%
+  {\begin{list}{}{\setlength{\leftmargin}{0.8cm}\setlength{\rightmargin}{0.8cm}}%
+   \item\relax\itshape\textbf{Resumo.}\ }%
+  {\end{list}}
+
+% Legendas 10pt negrito, centralizadas
+\long\def\@makecaption#1#2{\vskip 6pt
+  \begin{center}{\fontsize{10}{12}\bfseries #1. #2}\end{center}\vskip 2pt}
+

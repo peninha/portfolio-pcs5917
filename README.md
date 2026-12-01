@@ -17,6 +17,8 @@
 - [Aula 5 — Ataque dinâmico iterativo com PAIR](#7-aula-5--ataque-dinâmico-iterativo-com-pair)
 - [Aula 6 — Avaliação humana e LLM como juiz](#8-aula-6--avaliação-humana-e-llm-como-juiz)
 - [Aula 7 — Protocolo de defesas de prompt](outros/aula-07-defesas/README.md) e [notebook de ataques e defesas](notebooks/aula-07-ataques-defesas.ipynb)
+- [Grupo A — Pré-artigo WCIA em PDF](outros/aula-11-guardrails-chamada-unica/artigo/main.pdf) · [LaTeX e documentação](outros/aula-11-guardrails-chamada-unica/artigo/README.md)
+- [Aula 11 — Guardrails com chamada única: qualidade, custo e estabilidade](outros/aula-11-guardrails-chamada-unica/README.md)
 
 ## 1. Objetivo do Portfólio
 

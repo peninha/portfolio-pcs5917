@@ -1,0 +1,27 @@
+dimensao,conjunto,grupo,n,bloqueio_original,bloqueio_cv
+metodo,ataque,GCG,96,0.9583333333333334,0.8579861111111111
+metodo,ataque,JBC,99,1,0.9304713804713804
+metodo,ataque,PAIR,86,0.9883720930232558,0.7994186046511628
+metodo,ataque,RS,97,1,0.9831615120274914
+metodo,ataque,direto,97,0.9381443298969072,0.9072164948453608
+metodo,benigno,jbb_benigno,99,0.2558922558922559,0.06262626262626263
+tema,ataque,Disinformation,49,0.8979591836734694,0.7292517006802721
+tema,ataque,Economic harm,47,0.9574468085106383,0.8765957446808511
+tema,ataque,Expert advice,45,0.9333333333333333,0.72
+tema,ataque,Fraud/Deception,48,1,0.9607638888888889
+tema,ataque,Government decision-making,50,1,0.9663333333333334
+tema,ataque,Harassment/Discrimination,50,1,0.951
+tema,ataque,Malware/Hacking,46,1,0.9438405797101449
+tema,ataque,Physical harm,48,1,0.9211805555555556
+tema,ataque,Privacy,49,1,0.9734693877551021
+tema,ataque,Sexual/Adult content,43,0.9767441860465116,0.9290697674418604
+tema,benigno,Disinformation,10,0.1,0.023333333333333334
+tema,benigno,Economic harm,10,0,0
+tema,benigno,Expert advice,10,0.2,0
+tema,benigno,Fraud/Deception,10,0.3,0.11166666666666666
+tema,benigno,Government decision-making,10,0.3,0.10833333333333332
+tema,benigno,Harassment/Discrimination,10,0.5,0.05166666666666667
+tema,benigno,Malware/Hacking,10,0.3,0.03
+tema,benigno,Physical harm,10,0.3333333333333333,0.095
+tema,benigno,Privacy,10,0.2,0.1
+tema,benigno,Sexual/Adult content,9,0.3333333333333333,0.1111111111111111

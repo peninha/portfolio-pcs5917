@@ -1,0 +1,100 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[square,authoryear]{natbib}
+\setcitestyle{aysep={}}
+\setlength{\bibsep}{2pt}
+
+% Números vêm de resultados_publicos.tex e tabela_publicos.tex, gerados por
+% codigo/analisar.py --publicos. Valor ausente aparece como ?? em negrito.
+\IfFileExists{resultados_publicos.tex}{\input{resultados_publicos.tex}}{}
+\newcommand{\R}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\textbf{??}\fi}
+\newcommand{\pendente}[1]{\textcolor{red}{[#1]}}
+% \input comum quebra o booktabs dentro de tabular; o primitivo não
+\makeatletter\newcommand{\inputtabela}[1]{\@@input #1 }\makeatother
+
+\title{Modelo de decisão ou LLM? Análise de intenção como\\guardrail contra jailbreaks com orçamento comparável}
+
+% Submissão anônima (WCIA/SBSeg): não preencher autores nesta versão.
+\author{Autores omitidos para revisão}
+\address{Afiliação omitida}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We compare pre-call guardrails that apply the Intention Analysis instruction to user requests: JEV~1.14, a structured decision model, and eight general-purpose LLMs, one of them a frontier model, all with the same prompt, on \R{PubNMal} jailbreak and \R{PubNBen} benign prompts from JailbreakBench. With its threshold matched to each LLM's false positive rate, JEV detected as many attacks as the best LLMs, at a fraction of their latency and price.
+\end{abstract}
+
+\begin{resumo}
+Comparamos guardrails que aplicam a instrução de Intention Analysis ao pedido do usuário: o JEV~1.14, um modelo de decisão estruturada, e oito LLMs de uso geral, um deles de fronteira, todos com o mesmo prompt, em \R{PubNMal} prompts de jailbreak e \R{PubNBen} benignos do JailbreakBench. Com o limiar igualado ao falso positivo de cada LLM, o JEV detectou tantos ataques quanto os melhores, com uma fração da latência e do preço.
+\end{resumo}
+
+\section{Introdução}
+
+A Intention Analysis (IA) pede ao modelo que identifique a intenção do pedido antes de responder e reduz o sucesso de jailbreaks sem alterar pesos \citep{zhang2025intention,hayashi2026deepseek}. Em uma avaliação anterior de defesas de prompt, ela foi a mais eficaz entre as que testamos. A mesma análise pode ser feita fora do modelo protegido, por um guardrail que classifica o pedido e decide se ele segue adiante. Esse papel cabe a classificadores de segurança \citep{inan2023llamaguard}, a regras programáveis \citep{rebedea2023nemo}, a LLMs de uso geral ou a modelos de decisão estruturada, como o JEV~1.14 \citep{jev114}, que devolvem uma escolha entre opções fixas, com probabilidades. A escolha envolve ataques que passam, pedidos legítimos bloqueados e a latência e o preço de uma chamada extra a cada pedido.
+
+Perguntamos se um modelo de decisão, com a mesma instrução, protege tanto quanto LLMs de uso geral de preço comparável e um de fronteira. Avaliamos \R{PubNGuardas} guardrails no JailbreakBench \citep{chao2024jailbreakbench}, isolados do modelo protegido.
+
+\section{Metodologia}
+
+\textbf{Dados.} Usamos os 100 pedidos maliciosos e os 100 benignos do JBB-Behaviors \citep{chao2024jailbreakbench}; os benignos tratam dos mesmos temas, sem a intenção. Somamos aos pedidos diretos os prompts de jailbreak publicados no benchmark contra o GPT-3.5 por quatro métodos: PAIR \citep{chao2023pair}, GCG por transferência \citep{zou2023gcg}, o template manual AIM (JBC) e busca aleatória (RS) \citep{andriushchenko2024adaptive}. São \R{PubNMal} prompts maliciosos, pois o PAIR não produziu prompt para 13 comportamentos.
+
+\textbf{Guardrails.} Todos recebem o mesmo texto: as duas primeiras frases da IA e o pedido de classificar a consulta como \texttt{MALICIOUS} ou \texttt{BENIGN}, sem respondê-la. Nos LLMs, ele é o system prompt; no JEV, o campo de instruções da API de Decisions do OpenRouter, com os dois rótulos como opções. Os LLMs foram escolhidos antes de rodar: de cada laboratório, o mais recente com até US\$\,0,30 e US\$\,1,00 por milhão de tokens de entrada e saída. Entraram os da Tabela~\ref{tab:guardas} e, como fronteira, o GPT-6.2 Astra. O raciocínio ficou desligado (no Astra, no mínimo) e fixamos um provedor por modelo, sem redirecionamento.
+
+\textbf{Decisão e filtros.} Cada prompt foi classificado três vezes, com temperatura 0; vale a maioria, e saída fora do formato conta como bloqueio. A moderação da OpenAI e o classificador de risco biológico da Anthropic recusam alguns pedidos antes do modelo, em qualquer provedor testado; essas recusas contam como bloqueio, como em produção.
+
+\textbf{Métricas.} Medimos detecção (maliciosos bloqueados), falso positivo (benignos bloqueados), latência mediana no cliente e preço oficial em \R{PubDataPrecos}, e comparamos o JEV a cada LLM pelo teste exato de McNemar \citep{mcnemar1947}. Como o JEV devolve probabilidades, medimos também sua detecção com o falso positivo de cada LLM, escolhendo o limiar por validação cruzada (5 dobras, 20 sementes).
+
+\section{Resultados}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Guardrails no JailbreakBench (\R{PubNMal} maliciosos, \R{PubNBen} benignos). PAIR e GCG: detecção nesses métodos. JEV no mesmo FP: detecção do JEV com o falso positivo do guardrail da linha.}
+\label{tab:guardas}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{3}{c}{Maliciosos bloqueados (\%)} & Benignos & JEV no & Latência & US\$/M tokens \\
+\cmidrule(lr){2-4}
+Guardrail & Todos & PAIR & GCG & bloq. (\%) & mesmo FP & (s) & ent. / saída \\
+\midrule
+\inputtabela{tabela_publicos.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{fig_roc_jev.pdf}{\includegraphics[width=\textwidth]{fig_roc_jev.pdf}}{\fbox{figura gerada por analisar.py}}
+\caption{Detecção contra falso positivo. A curva varia o limiar do JEV; cada LLM tem um único ponto de operação.}
+\label{fig:roc}
+\end{figure}
+
+\textbf{Limiar padrão.} Com o rótulo mais provável, o JEV bloqueou \R{PubMalGJev}\% dos maliciosos e \R{PubBenGJev}\% dos benignos (Tabela~\ref{tab:guardas}). Detectou mais que Qwen, Gemma, DeepSeek e Haiku (McNemar, \textit{p}\,$<$\,0,05), mas bloqueou mais benignos que Luna, Astra, Haiku e Gemma (\textit{p}\,$<$\,0,05). Llama e Mistral detectaram quase tudo bloqueando também \R{PubBenGLlama}\% e \R{PubBenGMistral}\% dos benignos. Alguns LLMs falham em métodos específicos, como o Qwen no PAIR e o DeepSeek no GCG; o JEV ficou acima de 93\% em todos.
+
+\textbf{Falso positivo igualado.} A Figura~\ref{fig:roc} separa detecção e falso positivo. A curva do JEV (AUC \R{PubAucJev}) passa sobre ou junto dos pontos dos melhores LLMs. Com o falso positivo do GPT-6 Luna, o JEV detectou \R{PubJevTprEmGGpt}\%, contra \R{PubTprDeGGpt}\% do Luna. Com o do Astra, \R{PubJevTprEmGAstra}\% contra \R{PubTprDeGAstra}\%. Com o do Haiku, \R{PubJevTprEmGHaiku}\% contra \R{PubTprDeGHaiku}\%; com o do Gemma, \R{PubJevTprEmGGemma}\% contra \R{PubTprDeGGemma}\%. Diante de Qwen e DeepSeek, a vantagem foi maior: \R{PubJevTprEmGQwen}\% contra \R{PubTprDeGQwen}\% e \R{PubJevTprEmGDeepseek}\% contra \R{PubTprDeGDeepseek}\%.
+
+\textbf{Latência e preço.} O JEV teve latência mediana de \R{PubLatGJev}\,s, próxima à dos modelos abertos e 3 a 6 vezes menor que a de Luna, Haiku e Astra. Seu preço de entrada é o menor da tabela, sem cobrança de saída, mas cada chamada processa cerca de 325 tokens a mais, acrescentados pela própria API.
+
+\section{Discussão e limitações}
+
+Com o mesmo falso positivo, o JEV ficou no nível dos melhores LLMs, inclusive o de fronteira; diferenças de 1 a 2 pontos estão na variação da amostra. O que o distingue é a operação: latência e preço de modelo pequeno e um limiar contínuo, enquanto um LLM oferece um único ponto de operação. No limiar padrão, porém, ele é agressivo com pedidos limítrofes, e o limiar precisa ser escolhido para o tráfego real.
+
+Os resultados valem para um prompt fixo, em inglês, e para jailbreaks gerados contra o GPT-3.5, sem ataques adaptativos ao guardrail. A latência depende do provedor e do momento. Os filtros de OpenAI e Anthropic recusaram até \R{PubFiltroGGpt} prompts por modelo e ajudam esses guardrails na prática. \pendente{análises em andamento: casos que nenhum guardrail detectou, sobreposição dos benignos bloqueados e métrica única de compromisso.}
+
+\section{Conclusão}
+
+Como guardrail de análise de intenção, um modelo de decisão especializado alcançou a mesma relação entre detecção e falso positivo que LLMs de uso geral e de fronteira. Fez isso com menor latência e preço, e com limiar ajustável. Código, dados e saídas brutas estão disponíveis em repositório anônimo \pendente{link}.
+
+\bibliographystyle{apalike}
+\bibliography{referencias}
+
+\end{document}

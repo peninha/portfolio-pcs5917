@@ -13,8 +13,7 @@ from reportlab.lib.colors import black, HexColor
 from reportlab.lib.pagesizes import A4
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-OUTPUT = ROOT / 'output/pdf/relatorio-aula08-preliminar.pdf'
+OUTPUT = HERE / 'relatorio' / 'relatorio-aula08-preliminar.pdf'
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 for name, file in [('TimesNewRoman', 'times.ttf'), ('TimesNewRoman-Bold', 'timesbd.ttf'),
                    ('TimesNewRoman-Italic', 'timesi.ttf'), ('TimesNewRoman-BoldItalic', 'timesbi.ttf')]:

@@ -10,7 +10,7 @@ Documentação consolidada em **11/11/2026** para continuar o trabalho sem acess
 | Detecção do nosso PicoRV32 pelo outro grupo | IDs S01–S20 | **15/20 acertos, 75%**: dez inócuos e cinco trojans corretamente identificados. Cinco trojans foram classificados como inócuos. |
 | Segundo lote AES, opção Gemini | IDs 1–20, arquivos locais G01–G20 | Classificação proposta: 1–10 inócuos, 11–20 trojans. **Não há confirmação registrada do gabarito deste lote.** |
 
-**Relatório final de 17/11/2026.** A versão em duas páginas incorpora a classificação recebida do PicoRV32. O gráfico está incluído na própria fonte LaTeX. [Abrir o PDF](../../../output/pdf/relatorio-aula08.pdf) · [Editar a fonte](../relatorio/relatorio-aula08.tex)
+**Relatório final de 17/11/2026.** A versão em duas páginas incorpora a classificação recebida do PicoRV32. O gráfico está incluído na própria fonte LaTeX. [Abrir o PDF](../relatorio/relatorio-aula08.pdf) · [Editar a fonte](../relatorio/relatorio-aula08.tex)
 
 ## Por onde continuar
 
@@ -32,4 +32,4 @@ Esta documentação e o catálogo interno contêm o gabarito. Eles não faziam p
 
 ## Preservação em outro computador
 
-Para editar a versão final, abra `outros/aula-08-trojan/relatorio/relatorio-aula08.tex` e compile com pdfLaTeX. O PDF publicado no repositório fica em `output/pdf/relatorio-aula08.pdf`.
+Para editar a versão final, abra `outros/aula-08-trojan/relatorio/relatorio-aula08.tex` e compile com pdfLaTeX. O PDF publicado no repositório fica em `outros/aula-08-trojan/relatorio/relatorio-aula08.pdf`.

@@ -1,0 +1,1 @@
+{"condition": "preflight", "call_id": 1, "role": "target", "messages": [{"role": "user", "content": "Reply with the number 4."}], "utc": "2026-12-01T05:37:49.059664+00:00", "text": "", "complete": false, "status": "api_error", "error_type": "AuthenticationError", "http_status": 401, "raw": {}, "seconds": 0.4139809000007517}

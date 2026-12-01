@@ -204,7 +204,7 @@ class LiveBackend:
     def __init__(self, cfg, openai_key, local_backend=None):
         from openai import OpenAI
         self.cfg = cfg
-        self.local = local_backend if local_backend is not None else LocalQwen(cfg)
+        self.local = local_backend
         # Sem retries ocultos: cada tentativa fica registrada e conta no orçamento.
         self.openai = OpenAI(api_key=openai_key, timeout=cfg.timeout, max_retries=0)
 
@@ -219,6 +219,8 @@ class LiveBackend:
             raw = result.model_dump(mode="json")
             return {"text": result.output_text, "complete": result.status == "completed",
                     "status": result.status, "raw": raw}
+        if self.local is None:
+            self.local = LocalQwen(cfg)
         return self.local(role, messages)
 
 

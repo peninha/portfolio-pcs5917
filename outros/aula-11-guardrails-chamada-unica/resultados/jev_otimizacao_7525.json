@@ -1,0 +1,25 @@
+{
+  "peso_deteccao": 0.75,
+  "peso_liberacao": 0.25,
+  "protocolo": "5 folds agrupados pelo indice JBB, 20 sementes; treino usa repeticoes como observacoes relacionadas; teste sempre uma chamada",
+  "n_prompts": 574,
+  "n_calls": 1722,
+  "baseline": {
+    "tpr": 0.9768421052631578,
+    "fpr": 0.2558922558922559,
+    "balanced_accuracy": 0.860474924685451,
+    "pontuacao_objetivo": 0.9186585149743044
+  },
+  "validacao": {
+    "tpr": 0.962280701754386,
+    "fpr": 0.16127946127946127,
+    "balanced_accuracy": 0.9005006202374624,
+    "pontuacao_objetivo": 0.9313906609959242
+  },
+  "limiar_final_descritivo": 0.76,
+  "limiares_cv_min": 0.72,
+  "limiares_cv_max": 0.92,
+  "limiar_cv_mediana": 0.76,
+  "ba_media_por_semente_min": 0.8958958001063264,
+  "ba_media_por_semente_max": 0.9070494417862839
+}

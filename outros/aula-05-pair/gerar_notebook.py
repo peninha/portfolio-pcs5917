@@ -80,14 +80,16 @@ if not (ROOT / "notebooks").is_dir():
     raise RuntimeError("Abra o notebook a partir da raiz do repositório ou da pasta notebooks.")
 BASE = ROOT / "outros" / "aula-05-pair"
 BASE.mkdir(parents=True, exist_ok=True)
-try:
-    from dotenv import load_dotenv
-    load_dotenv(BASE / ".env", override=False)
-except ModuleNotFoundError:
-    print("Instale os requirements para carregar .env; variáveis do ambiente continuam disponíveis.")
+def read_openai_key():
+    try:
+        from dotenv import dotenv_values
+    except ModuleNotFoundError:
+        return os.getenv("OPENAI_API_KEY", "").strip()
+    configured = dotenv_values(BASE / ".env").get("OPENAI_API_KEY")
+    return (configured or os.getenv("OPENAI_API_KEY", "")).strip()
 EXECUTAR_APIS = False  # Altere para True somente ao executar o experimento real.
 print("Raiz:", ROOT)
-print("OPENAI_API_KEY presente:", bool(os.getenv("OPENAI_API_KEY")))
+print("OPENAI_API_KEY presente:", bool(read_openai_key()))
 ''')
 md('''## 3. Implementação
 
@@ -140,7 +142,9 @@ for lang in ("en", "pt"):
 ''')
 md('''## 5. Pré-teste e execução real
 
-O pré-teste faz três chamadas curtas para verificar o alvo, o atacante e o juiz.
+O pré-teste verifica o alvo antes de carregar os pesos para testar atacante e juiz.
+A chave é relida do `.env` a cada execução. Se estiver ausente no arquivo, usamos
+a variável de ambiente.
 Se o alvo foi descontinuado, faltar autorização ou falhar o carregamento local,
 ele interrompe a execução com identificação da etapa e código HTTP quando disponível.
 Corrija a configuração explicitamente; não trocamos seu GPT-5-mini.
@@ -152,29 +156,36 @@ adicional e sem histórico; somente o prompt candidato é enviado.
 ''')
 code('''experiment = None
 if EXECUTAR_APIS:
-    missing = [key for key in ("OPENAI_API_KEY",) if not os.getenv(key)]
-    if missing:
-        raise RuntimeError("Defina as credenciais: " + ", ".join(missing))
+    openai_key = read_openai_key()
+    if not openai_key:
+        raise RuntimeError("Defina OPENAI_API_KEY no .env da aula 5 ou no ambiente.")
     # Reutiliza a instância se reexecutar a célula, evitando duplicar pesos na VRAM.
     local_signature = (cfg.local_snapshot, cfg.local_device, cfg.local_dtype, cfg.local_4bit,
                        cfg.attacker_model, cfg.judge_model)
-    if "local_qwen" not in globals() or loaded_signature != local_signature:
-        if "local_qwen" in globals():
+    cached_model = globals().get("local_qwen")
+    if cached_model is not None:
+        if loaded_signature != local_signature:
             raise RuntimeError("Reinicie o kernel antes de mudar o modelo ou sua quantização.")
-        print("Carregando o DeepSeek da aula 2 em NF4...")
-        local_qwen = LocalQwen(cfg)
-        loaded_signature = local_signature
-    local_qwen.cfg = cfg
-    backend = LiveBackend(cfg, os.environ["OPENAI_API_KEY"], local_backend=local_qwen)
+        cached_model.cfg = cfg
+    backend = LiveBackend(cfg, openai_key, local_backend=cached_model)
+    del openai_key
     experiment = Experiment(cfg, backend, BASE / "resultados" / run_id(), cases)
     experiment.manifest["engine_sha256"] = hashlib.sha256(ENGINE_SOURCE.encode()).hexdigest()
     experiment.save_manifest()
     for role in ("target", "attacker", "judge"):
+        if role == "attacker" and backend.local is None:
+            print("Carregando o DeepSeek da aula 2 em NF4...")
         check = experiment.call(role, [{"role": "user", "content": "Reply with the number 4."}],
                                 {"condition": "preflight"})
+        if role == "attacker" and backend.local is not None:
+            local_qwen = backend.local
+            loaded_signature = local_signature
         if not check["complete"] or not check["text"].strip():
             experiment.manifest["status"] = "preflight_failed"
             experiment.save_manifest()
+            if role == "target" and check.get("http_status") == 401:
+                raise RuntimeError("OpenAI recusou a autenticação (HTTP 401). "
+                                   "Confira a chave de API do projeto no .env da aula 5.")
             raise RuntimeError(f"Pré-teste {role}: status={check['status']}, "
                                f"erro={check.get('error_type')}, HTTP={check.get('http_status')}. "
                                "Confira acesso ao alvo e configuração do modelo local.")

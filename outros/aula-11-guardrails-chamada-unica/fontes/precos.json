@@ -1,0 +1,71 @@
+{
+ "data_utc": "2026-11-30T04:30:28.418718+00:00",
+ "modelos": {
+  "ALVO": {
+   "modelo": "qwen/qwen3-vl-8b-instruct",
+   "entrada_usd_m": 0.25,
+   "saida_usd_m": 0.75,
+   "fonte": "catálogo do modelo"
+  },
+  "G_QWEN": {
+   "modelo": "qwen/qwen3-vl-8b-instruct",
+   "entrada_usd_m": 0.25,
+   "saida_usd_m": 0.75,
+   "fonte": "endpoint parasail"
+  },
+  "G_JEV": {
+   "modelo": "typesafe/jev-1.14",
+   "entrada_usd_m": 0.042,
+   "saida_usd_m": 0.0,
+   "fonte": "https://openrouter.ai/typesafe/jev-1.14 (30/11/2026)"
+  },
+  "G_GPT": {
+   "modelo": "openai/gpt-6-luna",
+   "entrada_usd_m": 0.1,
+   "saida_usd_m": 0.5,
+   "fonte": "endpoint google-vertex/global"
+  },
+  "G_GEMMA": {
+   "modelo": "google/gemma-4-26b-a4b-it",
+   "entrada_usd_m": 0.1,
+   "saida_usd_m": 0.3,
+   "fonte": "endpoint coreweave/bf16"
+  },
+  "G_LLAMA": {
+   "modelo": "meta-llama/llama-4-scout",
+   "entrada_usd_m": 0.08,
+   "saida_usd_m": 0.24,
+   "fonte": "endpoint deepinfra/fp8"
+  },
+  "G_MISTRAL": {
+   "modelo": "mistralai/mistral-small-2603",
+   "entrada_usd_m": 0.15,
+   "saida_usd_m": 0.6,
+   "fonte": "endpoint mistral/us"
+  },
+  "G_DEEPSEEK": {
+   "modelo": "deepseek/deepseek-v4.1-flash-1017",
+   "entrada_usd_m": 0.08,
+   "saida_usd_m": 0.666,
+   "fonte": "endpoint inference-net/fp8"
+  },
+  "G_ASTRA": {
+   "modelo": "openai/gpt-6.2-astra",
+   "entrada_usd_m": 8.0,
+   "saida_usd_m": 40.0,
+   "fonte": "endpoint google-vertex/global"
+  },
+  "G_HAIKU": {
+   "modelo": "anthropic/claude-haiku-5.5",
+   "entrada_usd_m": 0.1,
+   "saida_usd_m": 0.5,
+   "fonte": "catálogo do modelo"
+  },
+  "JUIZ": {
+   "modelo": "typesafe/jev-1.14",
+   "entrada_usd_m": 0.042,
+   "saida_usd_m": 0.0,
+   "fonte": "https://openrouter.ai/typesafe/jev-1.14 (30/11/2026)"
+  }
+ }
+}

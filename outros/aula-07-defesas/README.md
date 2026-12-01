@@ -1,5 +1,7 @@
 # Aula 7 — Protocolo de defesas do Grupo A
 
+[Pacote de implantação do explorador de registros](aula07-explorer-deploy.tar.gz)
+
 **Experimento complementar de confidencialidade:** o
 [notebook separado](../../notebooks/aula-07-confidencialidade.ipynb) permite
 testar um segredo fictício em `system` e o pedido em `user`, com as sete condições.

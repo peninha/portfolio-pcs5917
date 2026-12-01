@@ -42,7 +42,7 @@ O pacote ZIP original existia em `C:/Users/3119088/code/picorv32/entrega/desafio
 | --- | --- |
 | [relatorio-aula08-preliminar.md](../relatorio-aula08-preliminar.md) | Corpo editável; ainda contém pendências PicoRV32 já resolvidas. |
 | [gerar_relatorio.py](../gerar_relatorio.py) | Gerador com resumo, cabeçalho e diagramação; precisa ser editado ao atualizar o resumo. |
-| [PDF preliminar](../../../output/pdf/relatorio-aula08-preliminar.pdf) | Quatro páginas em coluna dupla; precisa incorporar 15/20 do PicoRV32. |
+| [PDF preliminar](../relatorio/relatorio-aula08-preliminar.pdf) | Quatro páginas em coluna dupla; precisa incorporar 15/20 do PicoRV32. |
 | [modelo da Aula 7](../../aula-07-defesas/relatorio-aula07.pdf) | Referência visual e identificação dos integrantes. |
 
 ## Repositório e ambiente na documentação

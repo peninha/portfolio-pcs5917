@@ -1,0 +1,108 @@
+{
+  "bootstrap_reajustado": 1000,
+  "semente_bootstrap": 20261130,
+  "sementes_cv": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "jev_ba": 0.9177395002658161,
+  "jev_ba_ic95": [
+    0.8845139845975784,
+    0.94943545335482
+  ],
+  "raio_banda_simultanea": 0.06631999376294272,
+  "comparacoes": [
+    {
+      "comparador": "G_QWEN",
+      "delta_ba": 0.106936735778841,
+      "ic95_low": 0.05239703353833792,
+      "ic95_high": 0.16017697802115405,
+      "banda_simultanea_low": 0.04061674201589828,
+      "banda_simultanea_high": 0.17325672954178373
+    },
+    {
+      "comparador": "G_JEV",
+      "delta_ba": 0.05726457558036502,
+      "ic95_low": 0.012047318674207556,
+      "ic95_high": 0.10565559348161198,
+      "banda_simultanea_low": -0.009055418182577699,
+      "banda_simultanea_high": 0.12358456934330773
+    },
+    {
+      "comparador": "G_GPT",
+      "delta_ba": 0.0198093212830055,
+      "ic95_low": -0.013227585731262134,
+      "ic95_high": 0.05503801495511599,
+      "banda_simultanea_low": -0.04651067247993722,
+      "banda_simultanea_high": 0.08612931504594822
+    },
+    {
+      "comparador": "G_GEMMA",
+      "delta_ba": 0.00011057947900050547,
+      "ic95_low": -0.03047138470172032,
+      "ic95_high": 0.03279913253877696,
+      "banda_simultanea_low": -0.06620941428394221,
+      "banda_simultanea_high": 0.06643057324194322
+    },
+    {
+      "comparador": "G_LLAMA",
+      "delta_ba": 0.291912812333865,
+      "ic95_low": 0.23772249529768186,
+      "ic95_high": 0.3451677745503795,
+      "banda_simultanea_low": 0.22559281857092228,
+      "banda_simultanea_high": 0.35823280609680774
+    },
+    {
+      "comparador": "G_MISTRAL",
+      "delta_ba": 0.2807449937976254,
+      "ic95_low": 0.2225699095871371,
+      "ic95_high": 0.33431740092242374,
+      "banda_simultanea_low": 0.21442500003468268,
+      "banda_simultanea_high": 0.34706498756056814
+    },
+    {
+      "comparador": "G_DEEPSEEK",
+      "delta_ba": 0.10861669324827228,
+      "ic95_low": 0.05879483826730792,
+      "ic95_high": 0.16072963673477575,
+      "banda_simultanea_low": 0.04229669948532956,
+      "banda_simultanea_high": 0.174936687011215
+    },
+    {
+      "comparador": "G_ASTRA",
+      "delta_ba": 0.00353429027113239,
+      "ic95_low": -0.033977250772103694,
+      "ic95_high": 0.041233068347953206,
+      "banda_simultanea_low": -0.06278570349181033,
+      "banda_simultanea_high": 0.0698542840340751
+    },
+    {
+      "comparador": "G_HAIKU",
+      "delta_ba": 0.0008017012227538034,
+      "ic95_low": -0.03299488129071715,
+      "ic95_high": 0.03401727091911632,
+      "banda_simultanea_low": -0.06551829254018891,
+      "banda_simultanea_high": 0.06712169498569652
+    }
+  ],
+  "entradas_ataque_com_alguma_falha_cv": 72,
+  "benignos_com_algum_bloqueio_cv": 11
+}
