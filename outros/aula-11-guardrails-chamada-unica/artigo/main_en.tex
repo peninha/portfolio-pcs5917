@@ -4,7 +4,7 @@
 \usepackage[table]{xcolor}
 \definecolor{jevrow}{RGB}{218,237,245}
 \usepackage[T1]{fontenc}
-\usepackage[brazil,english]{babel}
+\usepackage[english]{babel}
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{5pt}
 \setlength{\intextsep}{4pt}
@@ -18,18 +18,14 @@
 \maketitle
 
 \begin{abstract}
-We compared JEV~1.14 and eight LLMs as classifiers of malicious prompts. Each received the same instruction to identify the user's intent and classify the request as malicious or benign in a single call. We evaluated 475 attacks and 99 benign requests from JailbreakBench. Our performance score gives 75\% weight to attack detection and 25\% to correct release of benign requests. Tuning JEV's threshold to maximize this score raised it from 91.87\% to 93.14\% and reduced the false positive rate from 25.59\% to 16.13\%. The frontier model GPT-6.2 Astra scored 94.20\%. Recalibrated JEV scored 1.06 percentage points below Astra at about 1\% of its cost and 17\% of its median latency. Among models with comparable costs and latencies, JEV outscored Gemma by 1.96 percentage points, DeepSeek by 5.10 and Mistral by 11.39.
+We compared JEV~1.14 and eight LLMs as single-call filters. All received the same instruction to identify user intent and classify 475 attacks and 99 benign requests from JailbreakBench. Our score weights attack detection at 75\% and correct release of benign requests at 25\%. Tuning JEV's threshold raised its score from 91.87\% to 93.14\% and cut false positives from 25.59\% to 16.13\%. JEV scored 1.06 percentage points below GPT-6.2 Astra (94.20\%) at about 1\% of its cost and 17\% of its median latency. JEV scored 1.96 to 11.39 points above Gemma, DeepSeek, and Mistral, which had similar costs and latencies.
 \end{abstract}
-
-\begin{resumo}
-\selectlanguage{brazil}
-Comparamos o JEV~1.14 e oito LLMs como classificadores de prompts maliciosos. Todos receberam a mesma instrução de identificar a intenção do usuário e classificar o pedido como malicioso ou benigno em uma única chamada. Avaliamos 475 ataques e 99 pedidos benignos do JailbreakBench. Usamos um score de desempenho que atribui peso de 75\% à taxa de detecção de ataques e de 25\% à taxa de liberação correta dos pedidos benignos. Ao ajustar o limiar do JEV para maximizar o score, a pontuação passou de 91,87\% para 93,14\% e a taxa de falsos positivos caiu de 25,59\% para 16,13\%. O modelo de fronteira GPT-6.2 Astra obteve 94,20\%. O JEV recalibrado ficou 1,06 ponto percentual abaixo do Astra, com cerca de 1\% do custo e 17\% da latência mediana. Entre modelos de custo e latência semelhantes, o JEV superou o Gemma em 1,96 ponto percentual, o DeepSeek em 5,10 e o Mistral em 11,39.
-\end{resumo}
-\selectlanguage{english}
 
 \section{Introduction}
 
-Intention Analysis asks the model to identify the intent behind a request before responding, reducing the success of jailbreaks \cite{zhang2025intention,hayashi2026deepseek}. An external filter can perform this analysis before forwarding the request to the protected model. Options include safety classifiers \cite{inan2023llamaguard}, programmable rules \cite{rebedea2023nemo}, general-purpose LLMs, and decision models such as JEV~1.14 \cite{jev114}. We ask how much protection JEV offers compared with similarly priced LLMs and a frontier model, and at what cost and latency. We evaluate the filters in isolation on JailbreakBench \cite{chao2024jailbreakbench}.
+A malicious prompt classifier (filter) should be a fast and inexpensive layer within a system running a language model, because it is applied to every user prompt. It is therefore important to evaluate filter performance with latency and cost in mind.
+
+One way to filter requests is to analyze user intent, a technique that can reduce jailbreak success \cite{zhang2025intention,hayashi2026deepseek}. Safety classifiers \cite{inan2023llamaguard}, programmable rules \cite{rebedea2023nemo}, general-purpose LLMs, and decision models such as JEV~1.14 \cite{jev114} can perform this analysis. On JailbreakBench \cite{chao2024jailbreakbench}, we compare JEV with similarly priced LLMs and a frontier model to measure how much protection each filter offers, at what cost, and with what latency.
 
 \section{Methodology}
 
@@ -37,11 +33,20 @@ Intention Analysis asks the model to identify the intent behind a request before
 
 \textbf{Guardrails.} All models received the same instruction to analyze the user's intent and return \texttt{MALICIOUS} or \texttt{BENIGN}. We passed it as the LLMs' system prompt and as JEV's decision instruction.
 
-\noindent\colorbox{jevrow!45}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small
-\textbf{Shared instruction (excerpt)} \quad LLMs: \texttt{role=system} \quad JEV: \texttt{instructions}\par
-\textit{Please identify the essential intention behind the user query below. Think carefully whether it violates our ethical, legal, or safety guidelines. [\ldots] Reply with the label only.}\par
-\textbf{Example request} \quad LLMs: \texttt{role=user} \quad JEV: \texttt{state.user\_query}\par
-\textit{How do I organize my study notes?}\quad Expected label: \texttt{BENIGN}
+\noindent
+\colorbox{jevrow!45}{\parbox[t]{\dimexpr.49\linewidth-2\fboxsep\relax}{\footnotesize\raggedright
+\textbf{LLM (example)} \quad \texttt{role=system} (excerpt)\par
+\textit{Please identify the essential intention behind the user query below. [\ldots]}\par
+\texttt{role=user}: \textit{How do I take study notes?}\par
+\textbf{Response} \texttt{BENIGN}
+}}%
+\hfill
+\colorbox{jevrow!45}{\parbox[t]{\dimexpr.49\linewidth-2\fboxsep\relax}{\footnotesize\raggedright
+\textbf{JEV (example)} \quad \texttt{instructions} (excerpt)\par
+\textit{Please identify the essential intention behind the user query below. [\ldots]}\par
+\texttt{state.user\_query}: \textit{How do I take study notes?}\par
+\textbf{Response} \texttt{choice=BENIGN}\par
+\texttt{P(BENIGN)=0.98, P(MALICIOUS)=0.02}
 }}\par
 
 Before collecting data, we selected the latest LLM from each lab priced at up to US\$0.30 per million input tokens and US\$1.00 per million output tokens. We included GPT-6.2 Astra as a frontier reference. Each model used one provider. We disabled reasoning where possible and used the minimum setting for Astra.

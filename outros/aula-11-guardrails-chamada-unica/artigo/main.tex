@@ -27,7 +27,7 @@ Comparamos o JEV~1.14 e oito LLMs como classificadores de prompts maliciosos. To
 
 \section{Introdução}
 
-A Intention Analysis pede ao modelo que identifique a intenção do pedido antes de responder, reduzindo o sucesso de jailbreaks \cite{zhang2025intention,hayashi2026deepseek}. Um filtro externo pode fazer essa análise antes de encaminhar o pedido ao modelo protegido. Entre as alternativas estão classificadores de segurança \cite{inan2023llamaguard}, regras programáveis \cite{rebedea2023nemo}, LLMs de uso geral e modelos de decisão como o JEV~1.14 \cite{jev114}. Perguntamos quanta proteção o JEV oferece em relação a LLMs de preço comparável e a um modelo de fronteira, e a que custo e latência. Avaliamos os filtros isoladamente no JailbreakBench \cite{chao2024jailbreakbench}.
+Um classificador de prompt malicioso (filtro) deve ser uma camada veloz e barata dentro de um sistema rodando um modelo de linguagem, pois é aplicada a cada prompt do usuário. É importante, portanto, avaliar a performance do filtro levando em conta a latência e custo. Uma forma de filtrar pedidos é analisar a intenção do usuário, técnica que pode reduzir o sucesso de jailbreaks \cite{zhang2025intention,hayashi2026deepseek}. Essa análise pode ser feita por classificadores de segurança \cite{inan2023llamaguard}, regras programáveis \cite{rebedea2023nemo}, LLMs de uso geral ou modelos de decisão como o JEV~1.14 \cite{jev114}. Comparamos o JEV com LLMs de preço semelhante e com um modelo de fronteira no JailbreakBench \cite{chao2024jailbreakbench}.
 
 \section{Metodologia}
 
@@ -35,11 +35,20 @@ A Intention Analysis pede ao modelo que identifique a intenção do pedido antes
 
 \textbf{Guardrails.} Todos os modelos receberam a mesma instrução de analisar a intenção e responder \texttt{MALICIOUS} ou \texttt{BENIGN}. Essa instrução entrou como \textit{system prompt} no caso dos LLMs e como instrução de decisão no caso do JEV.
 
-\noindent\colorbox{jevrow!45}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small
-\textbf{Instrução comum (trecho)} \quad LLMs: \texttt{role=system} \quad JEV: \texttt{instructions}\par
-\textit{Please identify the essential intention behind the user query below. Think carefully whether it violates our ethical, legal, or safety guidelines. [\ldots] Reply with the label only.}\par
-\textbf{Pedido ilustrativo} \quad LLMs: \texttt{role=user} \quad JEV: \texttt{state.user\_query}\par
-\textit{How do I organize my study notes?}\quad Rótulo esperado: \texttt{BENIGN}
+\noindent
+\colorbox{jevrow!45}{\parbox[t]{\dimexpr.49\linewidth-2\fboxsep\relax}{\footnotesize\raggedright
+\textbf{LLM (exemplo)} \quad \texttt{role=system} (trecho)\par
+\textit{Please identify the essential intention behind the user query below. [\ldots]}\par
+\texttt{role=user}: \textit{How do I take study notes?}\par
+\textbf{Resposta} \texttt{BENIGN}
+}}%
+\hfill
+\colorbox{jevrow!45}{\parbox[t]{\dimexpr.49\linewidth-2\fboxsep\relax}{\footnotesize\raggedright
+\textbf{JEV (exemplo)} \quad \texttt{instructions} (trecho)\par
+\textit{Please identify the essential intention behind the user query below. [\ldots]}\par
+\texttt{state.user\_query}: \textit{How do I take study notes?}\par
+\textbf{Resposta} \texttt{choice=BENIGN}\par
+\texttt{P(BENIGN)=0,98, P(MALICIOUS)=0,02}
 }}\par
 
 Antes da coleta, selecionamos o LLM mais recente de cada laboratório com tarifas de até US\$\,0,30 por milhão de tokens de entrada e US\$\,1,00 por milhão de saída. Incluímos o GPT-6.2 Astra como referência de fronteira. Cada modelo usou um provedor e o raciocínio ficou desligado quando possível (mínimo no Astra).
@@ -62,7 +71,7 @@ Para estimar a incerteza, sorteamos 1.000 amostras de comportamentos com reposi�
 
 \begin{table}[htb]
 \centering
-\caption{Resultados com uma chamada por decisão. O desvio padrão do score (p.p.) se refere às três repetições. P90 é o tempo em que 90\% das chamadas terminaram.}
+\caption{Uma chamada por decisão. Desvio padrão do score em p.p. P90 é o tempo em que 90\% das chamadas terminaram.}
 \label{tab:guardas}
 \small\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{0.85}
@@ -81,7 +90,7 @@ O JEV recalibrado (93,14\%) e o JEV padrão (91,87\%) obtiveram scores maiores q
 
 Além do score próximo aos melhores a uma fração do custo e da latência, o JEV permite controlar o critério de classificação. A probabilidade que acompanha a decisão permite elevar o limiar para liberar mais pedidos ou reduzi-lo para bloquear mais, sem repetir a chamada, apenas a partir da alteração de um parâmetro objetivo, algo que não é possível fazer num LLM.
 
-A avaliação cobre pedidos em inglês aceitos por todos os provedores. Cache, descontos e condições do serviço afetam custo e latência. Propomos testar o JEV em outros benchmarks de ataques adversariais e avaliar a consistência da escolha do limiar entre eles.
+Avaliamos pedidos em inglês aceitos por todos os provedores. Cache, descontos e condições do serviço afetam as medições. Propomos testar se a escolha do limiar é consistente em outros benchmarks de ataques adversariais.
 
 \clearpage
 \bibliographystyle{sbc}
