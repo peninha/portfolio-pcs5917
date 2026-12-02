@@ -1,0 +1,3 @@
+# Preserve o lote histórico no Git e omita seus áudios dos ZIPs de release.
+# O conjunto final de 288 áudios da Aula 3 continua completo no pacote.
+/outros/aula-03-deteccao-audio-falso/dados/subconjunto_192/audio export-ignore
