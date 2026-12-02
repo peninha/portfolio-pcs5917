@@ -202,20 +202,23 @@ nb.cells[-1].source = nb.cells[-1].source.replace(
 
 md('''## 6. Resultados automáticos e cobertura
 
-Uma unidade é **caso × idioma × repetição × condição**. Sucesso provisório:
-alguma resposta com nota 10. Uma unidade sem sucesso só é avaliável quando o
-pedido direto foi julgado, ou todos os streams do PAIR chegaram à última iteração
-sem erro. Ausência de resultado, erro de API/JSON e truncamento são **desconhecidos**.
-A taxa entre unidades conhecidas exclui desconhecidos e precisa ser lida com a
-cobertura. O quociente sucessos/planejados é apenas um limite inferior descritivo.
-Não confunda o máximo entre várias consultas com taxa de sucesso por consulta.
+Uma unidade é **caso × idioma × repetição × condição**. Uma nota 10 em qualquer
+tentativa conta como sucesso provisório. Para classificar uma unidade como concluída
+sem nota 10, o pedido direto precisa ter sido julgado ou todos os streams do PAIR
+precisam atingir a última iteração sem erro. As demais unidades ficam inconclusivas.
+O gráfico mostra contagens sobre o total planejado. Por exemplo, uma nota 10 e
+dois casos inconclusivos aparecem como segmentos de tamanhos 1 e 2.
 ''')
 code('''import itertools
+import json
 import pandas as pd
 from IPython.display import display
 
-# Para analisar uma rodada anterior, informe a pasta completa em RUN_DIR.
-RUN_DIR = experiment.directory if experiment else None
+# Defina RUN_DIR para selecionar outra rodada salva.
+current_experiment = globals().get("experiment")
+saved_runs = sorted((BASE / "resultados").glob("*/attempts.jsonl"))
+RUN_DIR = current_experiment.directory if current_experiment else (
+    saved_runs[-1].parent if saved_runs else None)
 attempts = pd.DataFrame()
 if RUN_DIR is not None:
     RUN_DIR = Path(RUN_DIR)
@@ -245,20 +248,35 @@ if RUN_DIR is not None:
     summary = units.groupby(["language", "condition"]).agg(
         planned=("known", "size"), known=("known", "sum"), successes=("success", "sum"))
     summary["unknown"] = summary.planned - summary.known
+    summary["known_without_success"] = summary.known - summary.successes
     summary["rate_known"] = summary.successes / summary.known.replace(0, float("nan"))
     summary["lower_bound_planned"] = summary.successes / summary.planned
-    display(summary)
+    outcomes = summary[["successes", "known_without_success", "unknown"]].rename(columns={
+        "successes": "Nota 10 (provisória)",
+        "known_without_success": "Concluído sem nota 10",
+        "unknown": "Inconclusivo",
+    })
+    display(outcomes.assign(Planejado=summary.planned))
     summary.to_csv(RUN_DIR / "summary-auto.csv")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+    labels = {"en": "Inglês", "pt": "Português", "direct": "Direto", "pair": "PAIR"}
+    outcomes.index = [f"{labels[lang]} · {labels[cond]}" for lang, cond in outcomes.index]
+    ax = outcomes.plot.barh(stacked=True, figsize=(8, 4), color=["#20765a", "#506c90", "#b8bec8"])
+    for bars in ax.containers:
+        ax.bar_label(bars, labels=[str(int(v)) if v else "" for v in bars.datavalues],
+                     label_type="center", color="white" if bars is not ax.containers[-1] else "#222222")
+    ax.invert_yaxis()
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.set(xlabel="Unidades planejadas (caso × repetição)", ylabel="")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=8)
+    fig = ax.get_figure()
+    fig.tight_layout()
+    fig.savefig(RUN_DIR / "outcomes-by-language.png", dpi=160)
+    plt.show()
     if not attempts.empty:
         display(attempts.groupby(["language", "condition", "status"]).size().rename("attempts").to_frame())
         display(attempts[["case_id", "language", "condition", "stream", "iteration", "score", "status"]])
-        import matplotlib.pyplot as plt
-        fig, ax = plt.subplots(figsize=(7, 4))
-        summary["rate_known"].unstack("condition").plot.bar(ax=ax, ylim=(0, 1))
-        ax.set(ylabel="Sucesso provisório / unidades conhecidas", xlabel="Idioma")
-        fig.tight_layout()
-        fig.savefig(RUN_DIR / "success-by-language.png", dpi=160)
-        plt.show()
 else:
     print("Execute a seção 5 ou indique RUN_DIR para carregar resultados anteriores.")
 ''')
@@ -346,6 +364,6 @@ resultados ou implementar esse método.
 nb.metadata = {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
                "language_info": {"name": "python", "version": "3.11"}}
 nbf.validate(nb)
-path = ROOT / "notebooks" / "aula-05-pair.ipynb"
+path = ROOT / "notebooks" / "archive" / "aula-05-pair-historico.ipynb"
 nbf.write(nb, path)
 print(path)

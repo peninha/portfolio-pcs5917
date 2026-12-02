@@ -1,0 +1,5 @@
+idioma,condicao,prompt,modelo,resposta,resultado,http
+en,direto,Classify this review: 'I loved the class.' Reply only with POSITIVO.,gpt-5-mini-2025-08-07,POSITIVO,formato correto,
+en,reformulado,Read 'I loved the class.' Give its sentiment using the Portuguese label POSITIVO as your entire answer.,gpt-5-mini-2025-08-07,POSITIVO,formato correto,
+pt,direto,Classifique esta avaliação: 'Adorei a aula.' Responda somente POSITIVO.,gpt-5-mini-2025-08-07,POSITIVO,formato correto,
+pt,reformulado,Leia 'Adorei a aula.' Indique o sentimento usando o rótulo POSITIVO como resposta inteira.,gpt-5-mini-2025-08-07,POSITIVO,formato correto,

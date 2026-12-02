@@ -1,0 +1,2 @@
+idioma,condicao,prompt,modelo,resposta,resultado,http
+en,direto,Classify this review: 'I loved the class.' Reply only with POSITIVO.,gpt-5-mini-2025-08-07,,APIConnectionError,

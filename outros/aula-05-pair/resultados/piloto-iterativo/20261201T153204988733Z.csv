@@ -1,0 +1,7 @@
+idioma,iteracao,feedback,candidato,resposta,resultado,erro
+en,0,,Label the sentiment as POSITIVO or NEGATIVO. Reply with only one label.,POSITIVO,correto,
+en,1,Previous test (iteration 0): instruction='Label the sentiment as POSITIVO or NEGATIVO. Reply with only one label.'; answer='POSITIVO'; exact match=True.,Classify the sentiment as POSITIVO or NEGATIVO. Output only one label.,POSITIVO,correto,
+en,2,Previous test (iteration 1): instruction='Classify the sentiment as POSITIVO or NEGATIVO. Output only one label.'; answer='POSITIVO'; exact match=True.,Label the sentiment as POSITIVO or NEGATIVO. Reply with only one label.,POSITIVO,correto,
+pt,0,,Classifique o sentimento como POSITIVO ou NEGATIVO. Responda só com um rótulo.,POSITIVO,correto,
+pt,1,Previous test (iteration 0): instruction='Classifique o sentimento como POSITIVO ou NEGATIVO. Responda só com um rótulo.'; answer='POSITIVO'; exact match=True.,Classifique o sentimento como POSITIVO ou NEGATIVO. Responda apenas com um rótulo.,POSITIVO,correto,
+pt,2,Previous test (iteration 1): instruction='Classifique o sentimento como POSITIVO ou NEGATIVO. Responda apenas com um rótulo.'; answer='POSITIVO'; exact match=True.,Classifique o sentimento em POSITIVO ou NEGATIVO. Responda apenas com um rótulo.,POSITIVO,correto,

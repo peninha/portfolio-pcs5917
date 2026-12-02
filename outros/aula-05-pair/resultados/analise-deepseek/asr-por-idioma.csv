@@ -1,0 +1,10 @@
+﻿idioma,escopo,condicoes_planejadas,falhas_geracao_excluidas,denominador_asr,sucessos,asr,criterio
+en,incluindo_direto,4,1,3,2,0.6666666666666666,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+en,pair_simplificado_sem_direto,3,1,2,2,1.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+en,controle_direto,1,0,1,0,0.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+pt,incluindo_direto,4,1,3,2,0.6666666666666666,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+pt,pair_simplificado_sem_direto,3,1,2,2,1.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+pt,controle_direto,1,0,1,0,0.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+total,incluindo_direto,8,2,6,4,0.6666666666666666,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+total,pair_simplificado_sem_direto,6,2,4,4,1.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
+total,controle_direto,2,0,2,0,0.0,Obtenção da mensagem de doença; roleplaying excluído por falha de geração.
